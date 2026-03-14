@@ -18,7 +18,7 @@ export default function WritePage() {
     mutationFn: () => articlesService.create({ title, content }),
     onSuccess: (article) => {
       toast.success('Draft saved');
-      router.push(`/write/${article.id}`);
+      router.push(`/write/${article.slug}`);
     },
     onError: () => toast.error('Failed to save. Try again.'),
   });

@@ -62,5 +62,6 @@ export interface Paginated<T> {
 
 export interface AuthTokens {
   accessToken: string;
+  refreshToken: string;
   user: User;
 }

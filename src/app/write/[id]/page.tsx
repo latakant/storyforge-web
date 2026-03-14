@@ -13,15 +13,15 @@ import { Badge } from '@/components/ui/badge';
 interface Props { params: Promise<{ id: string }> }
 
 export default function EditArticlePage({ params }: Props) {
-  const { id } = use(params);
+  const { id: slug } = use(params);
   const router = useRouter();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [dirty, setDirty] = useState(false);
 
   const { data: article, isLoading } = useQuery({
-    queryKey: ['article-edit', id],
-    queryFn: () => articlesService.getBySlug(id), // id used as slug fallback — service uses findUnique
+    queryKey: ['article-edit', slug],
+    queryFn: () => articlesService.getBySlug(slug),
   });
 
   useEffect(() => {
@@ -32,13 +32,13 @@ export default function EditArticlePage({ params }: Props) {
   }, [article]);
 
   const { mutate: saveContent, isPending: saving } = useMutation({
-    mutationFn: () => articlesService.saveContent(id, content),
+    mutationFn: () => articlesService.saveContent(article!.id, content),
     onSuccess: () => { toast.success('Saved'); setDirty(false); },
     onError: () => toast.error('Save failed'),
   });
 
   const { mutate: submit, isPending: submitting } = useMutation({
-    mutationFn: () => articlesService.submit(id),
+    mutationFn: () => articlesService.submit(article!.id),
     onSuccess: () => { toast.success('Submitted for review'); router.push('/drafts'); },
     onError: () => toast.error('Submit failed'),
   });

@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 const TOKEN_KEY = 'sf_access_token';
+const REFRESH_KEY = 'sf_refresh_token';
 
 export const apiClient = axios.create({
   baseURL: BASE_URL,
@@ -25,14 +26,15 @@ apiClient.interceptors.response.use(
     if (err.response?.status === 401 && !original._retry) {
       original._retry = true;
       try {
-        const { data } = await axios.post(`${BASE_URL}/auth/refresh`, {}, {
-          withCredentials: true,
-        });
+        const refreshToken = localStorage.getItem(REFRESH_KEY);
+        if (!refreshToken) throw new Error('no refresh token');
+        const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });
         localStorage.setItem(TOKEN_KEY, data.accessToken);
         original.headers.Authorization = `Bearer ${data.accessToken}`;
         return apiClient(original);
       } catch {
         localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(REFRESH_KEY);
         window.location.href = '/login';
       }
     }
@@ -48,6 +50,11 @@ export function setToken(token: string): void {
   localStorage.setItem(TOKEN_KEY, token);
 }
 
+export function setRefreshToken(token: string): void {
+  localStorage.setItem(REFRESH_KEY, token);
+}
+
 export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_KEY);
 }

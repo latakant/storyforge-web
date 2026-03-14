@@ -8,10 +8,10 @@ import type { Article } from '@/types';
 export default function DraftsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['drafts'],
-    queryFn: () => articlesService.list({ limit: 50 }),
+    queryFn: () => articlesService.getMyArticles(),
   });
 
-  const drafts = (data?.data ?? []).filter(
+  const drafts = (data ?? []).filter(
     (a: Article) => a.status === 'DRAFT' || a.status === 'SUBMITTED',
   );
 
@@ -38,7 +38,7 @@ export default function DraftsPage() {
                   {article.status} · {new Date(article.updatedAt).toLocaleDateString()}
                 </p>
               </div>
-              <Link href={`/write/${article.id}`} className="text-xs text-gray-500 hover:text-black underline">
+              <Link href={`/write/${article.slug}`} className="text-xs text-gray-500 hover:text-black underline">
                 Edit
               </Link>
             </div>

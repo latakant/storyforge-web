@@ -14,6 +14,11 @@ export const articlesService = {
     return res.data;
   },
 
+  async getMyArticles(): Promise<Article[]> {
+    const res = await apiClient.get<Article[]>('/articles/mine');
+    return res.data;
+  },
+
   async getBySlug(slug: string): Promise<ArticleDetail> {
     const res = await apiClient.get<ArticleDetail>(`/articles/${slug}`);
     return res.data;
